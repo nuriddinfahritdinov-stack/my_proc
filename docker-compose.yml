@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/app
+    ports:
+      - "5000:5000"
+    networks:
+      - dlabs_network
+
+  apt-cacher-ng:
+    image: sameersbn/apt-cacher-ng:latest
+    ports:
+      - "3142:3142"
+    networks:
+      - dlabs_network
+    restart: always
+
+networks:
+  dlabs_network:
+    name: dlabs_network

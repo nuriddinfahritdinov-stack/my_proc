@@ -16,7 +16,7 @@ class UserSession(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     container_id = db.Column(db.String(128), unique=True, nullable=False)
     db_type = db.Column(db.String(20), nullable=False) # 'postgres' or 'mongodb'
-    port = db.Column(db.Integer, nullable=False)
+    port = db.Column(db.Integer, nullable=True)
     start_time = db.Column(db.DateTime, default=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
 

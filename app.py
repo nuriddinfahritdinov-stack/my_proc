@@ -40,15 +40,13 @@ def create_app():
             new_session = UserSession(
                 user_id=user_id,
                 container_id=session_data['container_id'],
-                db_type=session_data['db_type'],
-                port=session_data['port']
+                db_type=session_data['db_type']
             )
             db.session.add(new_session)
             db.session.commit()
             return jsonify({
                 "status": "success",
-                "message": f"Started {db_type} session on port {session_data['port']}",
-                "port": session_data['port']
+                "message": f"Started {db_type} session"
             })
         return jsonify({"status": "error", "message": "Failed to start session"}), 500
 
@@ -72,7 +70,6 @@ def create_app():
         return jsonify([{
             "user_id": s.user_id,
             "db_type": s.db_type,
-            "port": s.port,
             "start_time": s.start_time.isoformat()
         } for s in sessions])
 

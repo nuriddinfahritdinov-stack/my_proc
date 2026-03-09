@@ -11,40 +11,41 @@ class DockerManager:
             print(f"Error connecting to Docker daemon: {e}")
             raise
 
-    def _get_free_port(self):
-        # Simplistic port picker for demo purposes. 
-        # In production, use a more robust port management system.
-        return random.randint(20000, 30000)
 
     def start_session(self, user_id, db_type='postgres'):
         """
         Starts a temporary container for the user.
         """
-        port = self._get_free_port()
         container_name = f"user_{user_id}_{db_type}_{int(time.time())}"
         
-        image = "postgres:alpine" if db_type == 'postgres' else "mongo:latest"
+        image = "jrei/systemd-ubuntu:24.04"
         environment = {}
         
         if db_type == 'postgres':
             environment = {"POSTGRES_PASSWORD": "password"}
-            internal_port = 5432
-        else:
-            internal_port = 27017
 
         try:
             container = self.client.containers.run(
                 image,
                 name=container_name,
                 detach=True,
-                ports={f'{internal_port}/tcp': port},
                 environment=environment,
                 labels={"managed_by": "db_learning_platform", "user_id": str(user_id)},
-                auto_remove=True # Automatically remove when stopped
+                auto_remove=False, # Automatically remove when stopped
+                volumes={'/sys/fs/cgroup': {'bind': '/sys/fs/cgroup', 'mode': 'rw'}},
+                tmpfs={'/run': '', '/run/lock': '', '/tmp': ''},
+                cgroupns="host",
+                privileged=True
             )
+
+            # Inject apt proxy configuration using default bridge gateway IP
+            proxy_cmd = ["sh", "-c", "echo 'Acquire::http::Proxy \"http://172.17.0.1:3142\";' > /etc/apt/apt.conf.d/01proxy"]
+            exit_code, output = container.exec_run(proxy_cmd)
+            if exit_code != 0:
+                print(f"Failed to configure apt proxy: {output}")
+
             return {
                 "container_id": container.id,
-                "port": port,
                 "db_type": db_type
             }
         except Exception as e:
