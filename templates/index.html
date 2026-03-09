@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB Learn | Database Learning Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --error: #ef4444;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding-top: 2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 99px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .db-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card h3 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.875rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            width: 100%;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: scale(1.02);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .session-section {
+            margin-top: 4rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .session-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .session-item {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .session-info h4 {
+            font-size: 1.125rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .session-info p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .btn-stop {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            width: auto;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-stop:hover {
+            background: var(--error);
+            color: white;
+        }
+
+        #notification {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        #notification.show {
+            transform: translateY(0);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">v1.0 Beta</div>
+            <h1>Database Labs</h1>
+            <p>Deploy persistent, isolated database environments for learning and experimentation in seconds.</p>
+        </header>
+
+        <main>
+            <div class="db-grid">
+                <div class="card">
+                    <h3>🐘 PostgreSQL</h3>
+                    <p>Powerful, open source object-relational database system with a strong reputation for reliability.</p>
+                    <button class="btn btn-primary" onclick="startSession('postgres')">
+                        Deploy Postgres
+                    </button>
+                </div>
+                <div class="card">
+                    <h3>🍃 MongoDB</h3>
+                    <p>A document-oriented NoSQL database used for high volume data storage.</p>
+                    <button class="btn btn-primary" onclick="startSession('mongodb')">
+                        Deploy MongoDB
+                    </button>
+                </div>
+            </div>
+
+            <section class="session-section">
+                <div class="session-header">
+                    <h2>Active Sessions</h2>
+                    <span id="session-count" class="badge">0 Running</span>
+                </div>
+                <div id="session-list" class="session-list">
+                    <!-- Sessions will be loaded here -->
+                    <div class="empty-state">No active sessions. Start one to begin learning.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="notification"></div>
+
+    <script>
+        const userId = 'user_demo'; // Simple demo user ID
+
+        async function startSession(dbType) {
+            showNotification(`Starting ${dbType} session...`, 'info');
+            try {
+                const response = await fetch('/session/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, db_type: dbType })
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    showNotification(`Session started on port ${data.port}`, 'success');
+                    loadSessions();
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            } catch (error) {
+                showNotification('Connection failed', 'error');
+            }
+        }
+
+        async function stopSession() {
+            showNotification('Stopping session...', 'info');
+            try {
+                const response = await fetch('/session/stop', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    showNotification('Session stopped', 'success');
+                    loadSessions();
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            } catch (error) {
+                showNotification('Connection failed', 'error');
+            }
+        }
+
+        async function loadSessions() {
+            try {
+                const response = await fetch('/status');
+                const sessions = await response.json();
+                const list = document.getElementById('session-list');
+                const countBadge = document.getElementById('session-count');
+                
+                countBadge.innerText = `${sessions.length} Running`;
+
+                if (sessions.length === 0) {
+                    list.innerHTML = '<div class="empty-state">No active sessions. Start one to begin learning.</div>';
+                    return;
+                }
+
+                list.innerHTML = sessions.map(s => `
+                    <div class="session-item">
+                        <div class="session-info">
+                            <h4><span class="status-dot"></span> ${s.db_type.toUpperCase()}</h4>
+                            <p>Port: <code>${s.port}</code> • Started: ${new Date(s.start_time).toLocaleTimeString()}</p>
+                        </div>
+                        <button class="btn btn-stop" onclick="stopSession()">Stop Session</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load sessions');
+            }
+        }
+
+        function showNotification(message, type) {
+            const nav = document.getElementById('notification');
+            nav.innerText = message;
+            nav.classList.add('show');
+            setTimeout(() => nav.classList.remove('show'), 3000);
+        }
+
+        // Poll for updates
+        setInterval(loadSessions, 5000);
+        loadSessions();
+    </script>
+</body>
+</html>
